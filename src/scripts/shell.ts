@@ -2,7 +2,7 @@
 // Virtual filesystem built at compile time from src/data, pipes and && chains,
 // tab completion, fish-style suggestions, reverse history search, and a few
 // commands that read live data (GitHub API, the page's own performance).
-import { themes, setTheme, currentTheme, cycleTheme } from './theme';
+import { themes, setTheme, currentTheme, cycleTheme, designs, defaultDesign, setDesign, currentDesign } from './theme';
 
 type FileNode = { c: string; href?: string };
 export type ShellData = {
@@ -456,6 +456,19 @@ export function boot(root: HTMLElement, data: ShellData) {
         return html(themes.map((t) => `${t.id === cur ? '<span class="acc">●</span>' : '<span class="dim">○</span>'} <button type="button" class="kw" data-run="theme ${t.id}">${t.id.padEnd(9)}</button> <span class="dim">${t.mode}</span>`).join('<br>'));
       },
     },
+    design: {
+      help: 'preview a site design in this browser only',
+      usage: 'design [name|reset]',
+      hidden: true,
+      run: ({ args }) => {
+        if (args[0]) {
+          const d = setDesign(args[0]);
+          return d ? `design → ${d.name}${d.id === defaultDesign ? ' (site default)' : ' · saved in this browser only · design reset to undo'}` : fail(`design: unknown design '${args[0]}'. try: ${designs.map((x) => x.id).join(', ')}, reset`);
+        }
+        const cur = currentDesign().id;
+        return html(designs.map((d) => `${d.id === cur ? '<span class="acc">●</span>' : '<span class="dim">○</span>'} <button type="button" class="kw" data-run="design ${d.id}">${d.id.padEnd(10)}</button> <span class="dim">${esc(d.blurb)}${d.id === defaultDesign ? ' · default' : ''}</span>`).join('<br>') + `<br><span class="dim">visitors see the default. change it in src/data/design.ts</span>`);
+      },
+    },
     devtools: { help: 'open the developer tools panel', run: () => (dispatchEvent(new CustomEvent('devtools:open')), 'opening devtools · ctrl+` toggles it') },
     max: { help: 'maximize / restore the terminal', run: () => (toggleMax(), root.classList.contains('maxed') ? 'maximized · esc restores' : 'restored') },
     exit: { help: 'minimize the terminal', run: () => (setTimeout(() => root.classList.add('minimized'), 150), 'bye 👋 click the yellow dot to bring me back') },
@@ -766,6 +779,7 @@ export function boot(root: HTMLElement, data: ShellData) {
     const cmd = tokens[0];
     const pick = (list: string[]) => ({ replace: cur, options: list.filter((x) => x.startsWith(cur)).map((x) => x + ' ') });
     if (cmd === 'theme') return pick([...themes.map((t) => t.id), 'next']);
+    if (cmd === 'design') return pick([...designs.map((d) => d.id), 'reset']);
     if (cmd === 'open') return pick([...Object.keys(data.socials), 'resume']);
     if (cmd === 'goto') return pick([...new Set(Object.keys(SECTIONS))]);
     if (cmd === 'man' || cmd === 'which') return pick(visibleCmds());

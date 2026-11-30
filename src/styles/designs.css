@@ -1,0 +1,307 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   Designs. html[data-design] picks one; html[data-mode] still says light
+   or dark, so every design has both. Classic is global.css untouched, and
+   its six colour themes only apply there.
+
+   Each design: 1. tokens (fonts, radii, colours per mode)
+                2. type and component treatment
+                3. its own decorations (.d-only .d-<id> elements)
+   Pick the default in src/data/design.ts.
+   ───────────────────────────────────────────────────────────────────────── */
+
+/* Decorations exist in the markup for every design but only show in theirs. */
+.d-only { display: none !important; }
+:root[data-design='plain'] .d-plain,
+:root[data-design='notes'] .d-notes,
+:root[data-design='blueprint'] .d-blueprint,
+:root[data-design='workspace'] .d-workspace,
+:root[data-design='notebook'] .d-notebook { display: revert !important; }
+:root[data-design='notes'] sup.d-notes { display: inline !important; }
+
+/* ═════════════════════════════════════════════════════════════════════════
+   PLAIN TEXT: reads like an IETF RFC
+   ═════════════════════════════════════════════════════════════════════════ */
+:root[data-design='plain'] {
+  --font-sans: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  --font-display: var(--font-sans); --font-mono: var(--font-sans); --font-code: var(--font-sans);
+  --radius: 0px; --radius-sm: 0px; --max: 1080px; --shadow: none;
+}
+:root[data-design='plain'][data-mode='light'] {
+  --bg: #fcfcfb; --bg-2: #f5f5f3; --surface: #fcfcfb; --surface-2: #f3f3f1;
+  --border: #dcdcd8; --border-2: #b9b9b4;
+  --text: #1c1c1c; --text-2: #333; --muted: #5f5f5f; --faint: #8a8a8a;
+  --accent: #1d3fae; --accent-2: #15318c; --accent-ink: #fff; --accent-soft: rgba(29,63,174,.08);
+  --term-bg: #1c1c1c; --term-bar: #262626; --term-border: #1c1c1c; --term-text: #ececec; --term-dim: #a0a0a0; --term-accent: #9fb6ff;
+}
+:root[data-design='plain'][data-mode='dark'] {
+  --bg: #131313; --bg-2: #181818; --surface: #161616; --surface-2: #1d1d1d;
+  --border: #2e2e2e; --border-2: #4a4a4a;
+  --text: #e6e6e3; --text-2: #c9c9c5; --muted: #9a9a96; --faint: #6e6e6b;
+  --accent: #9fb6ff; --accent-2: #c0cfff; --accent-ink: #0b0f1d; --accent-soft: rgba(159,182,255,.12);
+  --term-bg: #0c0c0c; --term-bar: #161616; --term-border: #2e2e2e; --term-text: #e6e6e3; --term-dim: #9a9a96; --term-accent: #9fb6ff;
+}
+:root[data-design='plain'] body { font-size: 15px; line-height: 1.65; font-feature-settings: normal; }
+:root[data-design='plain'] main { counter-reset: rfc; }
+:root[data-design='plain'] .hero h1 { font-weight: 600; font-size: clamp(30px, 3.6vw, 48px); line-height: 1.12; letter-spacing: -0.01em; }
+:root[data-design='plain'] .hero h1 em { font-style: normal; color: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; text-decoration-color: var(--accent); }
+:root[data-design='plain'] .eyebrow { font-variant-caps: normal; text-transform: none; letter-spacing: 0; font-size: 13px; }
+:root[data-design='plain'] .eyebrow::before { content: '§'; width: auto; height: auto; background: none; color: var(--accent); }
+:root[data-design='plain'] section.block .h2 { counter-increment: rfc; font-weight: 600; font-size: clamp(24px, 2.6vw, 32px); letter-spacing: -0.005em; line-height: 1.2; max-width: none; }
+:root[data-design='plain'] section.block .h2::before { content: counter(rfc) '.  '; color: var(--muted); font-weight: 400; }
+:root[data-design='plain'] .h2 em, :root[data-design='plain'] .mark { font-style: normal; color: inherit; }
+:root[data-design='plain'] .lede, :root[data-design='plain'] .intro { font-size: 15px; }
+:root[data-design='plain'] .prose { font-size: 16px; }
+:root[data-design='plain'] .prose h2 { font-size: 22px; font-weight: 600; }
+:root[data-design='plain'] .btn { border-radius: 0; height: 40px; font-size: 14px; }
+:root[data-design='plain'] .btn::before { content: '['; opacity: .55; }
+:root[data-design='plain'] .btn::after { content: ']'; opacity: .55; }
+:root[data-design='plain'] .chip { border-radius: 0; font-size: 12.5px; }
+:root[data-design='plain'] a:where(.link-arrow), :root[data-design='plain'] .prose a { text-decoration: underline; text-underline-offset: 3px; }
+:root[data-design='plain'] section.block + section.block { border-top: 1px dashed var(--border-2); }
+:root[data-design='plain'] .rfc-head {
+  display: flex !important; justify-content: space-between; gap: 24px;
+  font-size: 13px; line-height: 1.55; color: var(--muted); margin-bottom: 28px; max-width: 620px;
+}
+:root[data-design='plain'] .rfc-head span:last-child { text-align: right; }
+
+/* ═════════════════════════════════════════════════════════════════════════
+   MARGIN NOTES: Tufte-style sidenotes, proof beside every claim
+   ═════════════════════════════════════════════════════════════════════════ */
+:root[data-design='notes'] {
+  --font-sans: 'Literata Variable', 'Literata', Georgia, serif;
+  --font-display: var(--font-sans);
+  --font-mono: 'Inter Tight Variable', 'Inter Tight', system-ui, sans-serif;
+  --font-code: 'Fira Code Variable', ui-monospace, monospace;
+  --radius: 6px; --radius-sm: 4px; --shadow: none;
+}
+:root[data-design='notes'][data-mode='light'] {
+  --bg: #f6f7f9; --bg-2: #eef0f4; --surface: #ffffff; --surface-2: #f1f3f6;
+  --border: #dde1e8; --border-2: #c6ccd7;
+  --text: #1c2230; --text-2: #353c4b; --muted: #5a6274; --faint: #8a91a0;
+  --accent: #24408e; --accent-2: #1b3274; --accent-ink: #ffffff; --accent-soft: rgba(36,64,142,.08);
+  --term-bg: #151a26; --term-bar: #1c2231; --term-border: #262d3e; --term-text: #e4e8f0; --term-dim: #9aa3b5; --term-accent: #9db4ff;
+}
+:root[data-design='notes'][data-mode='dark'] {
+  --bg: #11141c; --bg-2: #151924; --surface: #171b26; --surface-2: #1d2230;
+  --border: #282e3d; --border-2: #3a4256;
+  --text: #e6e9f0; --text-2: #c3c9d6; --muted: #98a0b2; --faint: #6d7588;
+  --accent: #9db4ff; --accent-2: #bccbff; --accent-ink: #0b1020; --accent-soft: rgba(157,180,255,.12);
+  --term-bg: #0b0e15; --term-bar: #121620; --term-border: #282e3d; --term-text: #e6e9f0; --term-dim: #98a0b2; --term-accent: #9db4ff;
+}
+:root[data-design='notes'] .eyebrow { font-variant-caps: normal; text-transform: uppercase; letter-spacing: .14em; font-size: 12px; font-weight: 500; }
+:root[data-design='notes'] .eyebrow::before { width: 0; }
+:root[data-design='notes'] .h2, :root[data-design='notes'] .hero h1 { font-weight: 500; letter-spacing: -0.015em; }
+:root[data-design='notes'] .hero h1 em, :root[data-design='notes'] .mark { color: inherit; }
+:root[data-design='notes'] .btn { border-radius: 6px; font-family: var(--font-mono); font-weight: 600; font-size: 15px; }
+:root[data-design='notes'] .btn.primary { background: var(--text); color: var(--bg); }
+:root[data-design='notes'] .chip { font-size: 12.5px; border-radius: 4px; }
+:root[data-design='notes'] sup.d-notes { font-family: var(--font-mono); font-size: .42em; font-weight: 700; vertical-align: super; margin-left: .1em; }
+:root[data-design='notes'] .intro sup.d-notes { font-size: .7em; }
+:root[data-design='notes'] sup.d-notes a { color: var(--accent); padding: 0 .15em; }
+:root[data-design='notes'] .prose a, :root[data-design='notes'] .lede a { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+
+/* hero: copy | notes, terminal underneath */
+:root[data-design='notes'] .hero { grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); align-items: start; min-height: 0; }
+:root[data-design='notes'] .hero .term-col { grid-column: 1 / -1; max-width: 820px; }
+:root[data-design='notes'] .hero-notes {
+  display: flex !important; flex-direction: column; gap: 22px;
+  border-left: 1px solid var(--border-2); padding: 120px 0 0 22px;
+  font-family: var(--font-mono); font-size: 14px; line-height: 1.55; color: var(--muted);
+}
+:root[data-design='notes'] .hero-notes b { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-right: 6px; border-radius: 4px; font-size: 12px; color: var(--accent); border: 1px solid var(--accent); }
+:root[data-design='notes'] .hero-notes p:target b, :root[data-design='notes'] .hero-notes p:hover b { background: var(--accent); color: var(--accent-ink); }
+:root[data-design='notes'] .hero-notes p:target { color: var(--text); }
+:root[data-design='notes'] .hero-notes a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 1024px) {
+  :root[data-design='notes'] .hero { grid-template-columns: minmax(0, 1fr); }
+  :root[data-design='notes'] .hero-notes { padding-top: 0; }
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+   BLUEPRINT: engineering drawing; dark = blueprint, light = whiteprint
+   ═════════════════════════════════════════════════════════════════════════ */
+:root[data-design='blueprint'] {
+  --font-sans: 'Archivo Variable', 'Archivo', 'Arial Narrow', system-ui, sans-serif;
+  --font-display: var(--font-sans);
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-code: 'IBM Plex Mono', ui-monospace, monospace;
+  --radius: 0px; --radius-sm: 0px; --shadow: none;
+}
+:root[data-design='blueprint'][data-mode='dark'] {
+  --bg: #143d80; --bg-2: #173f84; --surface: #164288; --surface-2: #1b4b95;
+  --border: rgba(232,240,255,.28); --border-2: rgba(232,240,255,.55);
+  --text: #eef4ff; --text-2: #d3e0f7; --muted: #a9bfe4; --faint: #8aa5d4;
+  --accent: #ffd166; --accent-2: #ffdf8f; --accent-ink: #10305f; --accent-soft: rgba(255,209,102,.14);
+  --amber: #ffd166; --violet: #d4c2ff; --rose: #ffaeb9; --blue: #bcd4ff; --green: #9ff0c0;
+  --term-bg: #0f2f63; --term-bar: #12376f; --term-border: rgba(232,240,255,.4); --term-text: #eef4ff; --term-dim: #a9bfe4; --term-accent: #ffd166;
+  --grid-major: rgba(255,255,255,.13); --grid-minor: rgba(255,255,255,.05);
+}
+:root[data-design='blueprint'][data-mode='light'] {
+  --bg: #f7f9fd; --bg-2: #eef3fb; --surface: #fbfcfe; --surface-2: #eef3fb;
+  --border: rgba(31,79,170,.25); --border-2: rgba(31,79,170,.5);
+  --text: #0f2f66; --text-2: #234682; --muted: #4f6b9c; --faint: #7d93ba;
+  --accent: #1f4faa; --accent-2: #163d88; --accent-ink: #ffffff; --accent-soft: rgba(31,79,170,.08);
+  --term-bg: #0f2f63; --term-bar: #12376f; --term-border: #0f2f63; --term-text: #eef4ff; --term-dim: #a9bfe4; --term-accent: #ffd166;
+  --grid-major: rgba(31,79,170,.11); --grid-minor: rgba(31,79,170,.045);
+}
+:root[data-design='blueprint'] body {
+  background-image:
+    linear-gradient(var(--grid-major) 1px, transparent 1px), linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(var(--grid-minor) 1px, transparent 1px), linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  background-attachment: fixed;
+}
+:root[data-design='blueprint'] .hero h1, :root[data-design='blueprint'] .h2 {
+  font-weight: 700; font-stretch: 75%; text-transform: uppercase; letter-spacing: 0; line-height: .96;
+}
+:root[data-design='blueprint'] .hero h1 em, :root[data-design='blueprint'] .mark { font-style: normal; color: var(--accent); }
+:root[data-design='blueprint'] .eyebrow {
+  font-variant-caps: normal; text-transform: uppercase; letter-spacing: .12em; font-size: 12px;
+  border: 1px solid var(--border-2); padding: 4px 10px;
+}
+:root[data-design='blueprint'] .eyebrow::before { content: 'SHEET'; width: auto; height: auto; background: none; color: var(--accent); }
+:root[data-design='blueprint'] .lede, :root[data-design='blueprint'] .intro { font-stretch: 92%; }
+:root[data-design='blueprint'] .btn { border-radius: 0; text-transform: uppercase; letter-spacing: .06em; font-size: 14px; font-weight: 600; border-width: 1.5px; }
+:root[data-design='blueprint'] .chip { border-radius: 0; text-transform: uppercase; font-size: 11.5px; letter-spacing: .04em; }
+:root[data-design='blueprint'] section.block + section.block { border-top: 1.5px solid var(--border-2); }
+/* corner registration marks on sections */
+:root[data-design='blueprint'] section.block > .wrap { position: relative; }
+:root[data-design='blueprint'] section.block > .wrap::before,
+:root[data-design='blueprint'] section.block > .wrap::after {
+  content: '+'; position: absolute; top: -36px; font: 400 18px/1 var(--font-mono); color: var(--border-2);
+}
+:root[data-design='blueprint'] section.block > .wrap::before { left: calc(var(--gutter) - 6px); }
+:root[data-design='blueprint'] section.block > .wrap::after { right: calc(var(--gutter) - 6px); }
+:root[data-design='blueprint'] .hero { position: relative; }
+:root[data-design='blueprint'] .bp-block {
+  display: grid !important; grid-template-columns: repeat(3, auto); grid-column: 1 / -1; justify-self: end;
+  border: 1.5px solid var(--text); font: 500 12px/1.3 var(--font-mono); text-transform: uppercase; background: var(--bg);
+}
+:root[data-design='blueprint'] .bp-block div { border: 1px solid var(--border-2); padding: 6px 12px; }
+:root[data-design='blueprint'] .bp-block small { display: block; font-size: 9.5px; letter-spacing: .1em; color: var(--muted); }
+@media (max-width: 560px) { :root[data-design='blueprint'] .bp-block { grid-template-columns: repeat(2, auto); justify-self: stretch; } }
+
+/* ═════════════════════════════════════════════════════════════════════════
+   WORKSPACE: a tmux session in Fira Code
+   ═════════════════════════════════════════════════════════════════════════ */
+:root[data-design='workspace'] {
+  --font-sans: 'Fira Code Variable', 'Fira Code', ui-monospace, Menlo, monospace;
+  --font-display: var(--font-sans); --font-mono: var(--font-sans); --font-code: var(--font-sans);
+  --radius: 0px; --radius-sm: 0px; --shadow: none;
+}
+:root[data-design='workspace'][data-mode='dark'] {
+  --bg: #1b1a17; --bg-2: #1f1d1a; --surface: #211f1b; --surface-2: #2a2823;
+  --border: #3b3830; --border-2: #57524550;
+  --text: #e6dfcf; --text-2: #cfc7b4; --muted: #a39b88; --faint: #7a7262;
+  --accent: #e8a33d; --accent-2: #f2b85c; --accent-ink: #1b1a17; --accent-soft: rgba(232,163,61,.12);
+  --amber: #e8a33d; --violet: #c3a6d9; --rose: #d9734e; --blue: #82a9c9; --green: #9fbf7f;
+  --term-bg: #161512; --term-bar: #211f1b; --term-border: #3b3830; --term-text: #e6dfcf; --term-dim: #a39b88; --term-accent: #e8a33d;
+}
+:root[data-design='workspace'][data-mode='light'] {
+  --bg: #f4efe3; --bg-2: #efe8d9; --surface: #fbf8f0; --surface-2: #ece5d4;
+  --border: #d8cfbb; --border-2: #b9ae95;
+  --text: #2a261e; --text-2: #443e32; --muted: #6b624f; --faint: #968c76;
+  --accent: #a8590a; --accent-2: #8a4806; --accent-ink: #fbf8f0; --accent-soft: rgba(168,89,10,.1);
+  --amber: #a8590a; --violet: #7a4f9a; --rose: #b4482a; --blue: #2f6690; --green: #4f7a2c;
+  --term-bg: #1b1a17; --term-bar: #211f1b; --term-border: #3b3830; --term-text: #e6dfcf; --term-dim: #a39b88; --term-accent: #e8a33d;
+}
+:root[data-design='workspace'] body { font-size: 15px; line-height: 1.65; padding-bottom: 30px; font-feature-settings: 'calt', 'liga'; }
+:root[data-design='workspace'] .hero h1 { font-weight: 500; font-size: clamp(30px, 3.6vw, 52px); line-height: 1.12; letter-spacing: -0.02em; }
+:root[data-design='workspace'] .hero h1 em { font-style: normal; color: var(--rose); }
+:root[data-design='workspace'] .hero h1::after {
+  content: ''; display: inline-block; width: .5em; height: .9em; margin-left: .15em; vertical-align: -.08em;
+  background: var(--accent); animation: ws-blink 1s steps(1) infinite;
+}
+@keyframes ws-blink { 50% { opacity: 0; } }
+:root[data-design='workspace'] .h2 { font-weight: 500; font-size: clamp(28px, 3.2vw, 44px); line-height: 1.12; letter-spacing: -0.02em; }
+:root[data-design='workspace'] .h2::before { content: '# '; color: var(--accent); }
+:root[data-design='workspace'] .mark { font-style: normal; color: var(--green); }
+:root[data-design='workspace'] .eyebrow { font-variant-caps: normal; text-transform: none; letter-spacing: 0; font-size: 13px; }
+:root[data-design='workspace'] .eyebrow::before { content: '~/'; width: auto; height: auto; background: none; color: var(--accent); }
+:root[data-design='workspace'] .lede, :root[data-design='workspace'] .intro { font-size: 15px; }
+:root[data-design='workspace'] .prose { font-size: 16px; }
+:root[data-design='workspace'] .btn { border-radius: 0; height: 40px; font-size: 14px; }
+:root[data-design='workspace'] .chip { border-radius: 0; font-size: 12.5px; }
+:root[data-design='workspace'] section.block { border-left: 2px solid transparent; transition: border-color .2s; }
+:root[data-design='workspace'] section.block:hover, :root[data-design='workspace'] section.block:focus-within { border-left-color: var(--accent); }
+:root[data-design='workspace'] .tmux-bar {
+  display: flex !important; align-items: center; gap: 2px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+  height: 28px; padding: 0 12px; padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--accent); color: var(--accent-ink); font: 500 13px/28px var(--font-mono); overflow-x: auto; white-space: nowrap;
+}
+:root[data-design='workspace'] .tmux-bar a { padding: 0 8px; }
+:root[data-design='workspace'] .tmux-bar a:hover, :root[data-design='workspace'] .tmux-bar a:focus-visible { background: var(--accent-ink); color: var(--accent); outline: none; }
+:root[data-design='workspace'] .tmux-bar .tb-sess { font-weight: 700; margin-right: 6px; }
+:root[data-design='workspace'] .tmux-bar .tb-right { margin-left: auto; padding-left: 16px; }
+
+/* ═════════════════════════════════════════════════════════════════════════
+   FIELD NOTES: grid-paper notebook, pen and highlighter
+   ═════════════════════════════════════════════════════════════════════════ */
+:root[data-design='notebook'] {
+  --font-sans: 'Work Sans Variable', 'Work Sans', system-ui, sans-serif;
+  --font-display: var(--font-sans); --font-mono: var(--font-sans);
+  --font-code: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-hand: 'Caveat Variable', 'Caveat', 'Segoe Print', cursive;
+  --radius: 4px; --radius-sm: 3px;
+}
+:root[data-design='notebook'][data-mode='light'] {
+  --bg: #f3f6f3; --bg-2: #edf1ed; --surface: #ffffff; --surface-2: #f4f6f4;
+  --border: #d6dcd6; --border-2: #b9c2ba;
+  --text: #23272b; --text-2: #3a4047; --muted: #5b636b; --faint: #8a9298;
+  --accent: #2a4bb8; --accent-2: #203b95; --accent-ink: #ffffff; --accent-soft: rgba(42,75,184,.08);
+  --hl: rgba(255,221,64,.7); --grid: rgba(56,110,118,.12);
+  --shadow: 0 2px 8px rgba(30,40,50,.08);
+  --term-bg: #1d2226; --term-bar: #252b30; --term-border: #333b41; --term-text: #e6eaee; --term-dim: #9aa4ad; --term-accent: #ffd84a;
+}
+:root[data-design='notebook'][data-mode='dark'] {
+  --bg: #1c2125; --bg-2: #20262a; --surface: #242a2f; --surface-2: #2a3136;
+  --border: #353d44; --border-2: #4a545c;
+  --text: #e6eaee; --text-2: #c7ced5; --muted: #9aa4ad; --faint: #6f7982;
+  --accent: #9db7ff; --accent-2: #bccdff; --accent-ink: #10182e; --accent-soft: rgba(157,183,255,.12);
+  --hl: rgba(255,214,64,.32); --grid: rgba(255,255,255,.05);
+  --shadow: 0 2px 10px rgba(0,0,0,.3);
+  --term-bg: #14181b; --term-bar: #1c2125; --term-border: #353d44; --term-text: #e6eaee; --term-dim: #9aa4ad; --term-accent: #ffd84a;
+}
+:root[data-design='notebook'] body {
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+:root[data-design='notebook'] .hero h1, :root[data-design='notebook'] .h2 { font-weight: 600; letter-spacing: -0.035em; }
+:root[data-design='notebook'] .hero h1 em {
+  font-style: normal; color: inherit; display: inline-block; white-space: nowrap;
+  padding: .04em .16em .1em; margin: -.04em -.06em -.1em;
+  background: no-repeat center / 100% 100% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath d='M8 22C6 8 40 3 70 5s30 14 24 22-40 12-68 8S2 26 14 14' fill='none' stroke='%232a4bb8' stroke-width='1.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+}
+:root[data-design='notebook'][data-mode='dark'] .hero h1 em {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath d='M8 22C6 8 40 3 70 5s30 14 24 22-40 12-68 8S2 26 14 14' fill='none' stroke='%239db7ff' stroke-width='1.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+}
+:root[data-design='notebook'] .mark { font-style: normal; color: inherit; background: linear-gradient(transparent 38%, var(--hl) 38% 88%, transparent 88%); padding: 0 .12em; }
+:root[data-design='notebook'] .eyebrow {
+  font-family: var(--font-hand); font-variant-caps: normal; text-transform: none; letter-spacing: 0;
+  font-size: 24px; font-weight: 600; color: var(--accent); transform: rotate(-1.5deg); transform-origin: left;
+}
+:root[data-design='notebook'] .eyebrow::before { content: '→'; width: auto; height: auto; background: none; }
+:root[data-design='notebook'] .btn { border-radius: 4px; font-weight: 600; }
+:root[data-design='notebook'] .btn.primary { box-shadow: 3px 3px 0 var(--text); }
+:root[data-design='notebook'] .prose a:hover, :root[data-design='notebook'] .lede a:hover { background: var(--hl); }
+:root[data-design='notebook'] .hero { position: relative; }
+:root[data-design='notebook'] .nb-pins {
+  display: flex !important; flex-wrap: wrap; align-items: flex-start; gap: 18px 34px; grid-column: 1 / -1;
+}
+:root[data-design='notebook'] .nb-card {
+  position: relative; background: var(--surface); box-shadow: var(--shadow); padding: 14px 18px 12px;
+  transform: rotate(var(--r)); display: grid; gap: 2px;
+}
+:root[data-design='notebook'] .nb-card code { font: 500 14px/1.3 var(--font-code); }
+:root[data-design='notebook'] .nb-card small { color: var(--muted); font-size: 13px; }
+:root[data-design='notebook'] .nb-tape { position: absolute; top: -9px; left: 50%; width: 70px; height: 18px; margin-left: -35px; background: rgba(250,222,110,.6); }
+:root[data-design='notebook'] .nb-hand { font: 600 23px/1.15 var(--font-hand); color: var(--accent); transform: rotate(var(--r)); max-width: 280px; }
+
+/* Blueprint and Field Notes add a full-width row under the hero; keep the terminal beside the copy. */
+@media (min-width: 1025px) {
+  :root:is([data-design='blueprint'], [data-design='notebook']) .hero > .copy { grid-row: 1; grid-column: 1; }
+  :root:is([data-design='blueprint'], [data-design='notebook']) .hero > .term-col { grid-row: 1; grid-column: 2; }
+}
+
+/* Monospace designs are wider: keep the nav on one line. */
+:root:is([data-design='plain'], [data-design='workspace']) .nav :is(.brand-name, .links a) { white-space: nowrap; font-size: 14px; }

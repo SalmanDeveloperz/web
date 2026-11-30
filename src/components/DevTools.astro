@@ -3,6 +3,7 @@
 // layout overlays and an element inspector, theme controls and an a11y audit.
 // Everything is measured in the visitor's browser; nothing is faked.
 import { themes } from '../scripts/theme';
+import { designs, defaultDesign } from '../data/design';
 interface Props { build: { commit: string; at: string; astro: string } }
 const { build } = Astro.props;
 const tabs = ['Perf', 'Network', 'Layout', 'Theme', 'A11y', 'Build'];
@@ -46,7 +47,16 @@ const tabs = ['Perf', 'Network', 'Layout', 'Theme', 'A11y', 'Build'];
     </section>
 
     <section id="dt-Theme" role="tabpanel" aria-labelledby="dt-tab-Theme" data-panel="Theme" hidden>
-      <p class="lbl">Theme</p>
+      <p class="lbl">Design <span class="muted">· this browser only, visitors see the default</span></p>
+      <div class="designs">
+        {designs.map((d) => (
+          <button type="button" class="design-opt" data-dt-design={d.id} aria-pressed="false" title={d.blurb}>
+            <b>{d.name}</b>{d.id === defaultDesign && <span class="muted"> default</span>}
+          </button>
+        ))}
+      </div>
+      <button type="button" class="mini" data-design-reset>Back to the site default</button>
+      <p class="lbl">Theme <span class="muted">· colour themes apply to Classic; other designs use light or dark</span></p>
       <div class="swatches">
         {themes.map((t) => (
           <button type="button" class="swatch" data-dt-theme={t.id} aria-pressed="false">
@@ -107,7 +117,7 @@ const tabs = ['Perf', 'Network', 'Layout', 'Theme', 'A11y', 'Build'];
 <div class="dt-hl" data-hl hidden><span class="dt-tip mono" data-tip></span></div>
 
 <script>
-  import { themes, setTheme, currentTheme, getPrefs, setPrefs, resetPrefs } from '../scripts/theme';
+  import { themes, setTheme, currentTheme, getPrefs, setPrefs, resetPrefs, setDesign, currentDesign } from '../scripts/theme';
 
   // ── Vitals: start observing immediately so nothing is missed ─────────────
   type Vitals = { fcp?: number; lcp?: number; cls?: number; inp?: number };
@@ -308,6 +318,7 @@ const tabs = ['Perf', 'Network', 'Layout', 'Theme', 'A11y', 'Build'];
 
   // ── Theme ────────────────────────────────────────────────────────────────
   const renderTheme = () => {
+    root.querySelectorAll<HTMLElement>('[data-dt-design]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.dtDesign === currentDesign().id)));
     root.querySelectorAll<HTMLElement>('[data-dt-theme]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.dtTheme === currentTheme().id)));
     const p = getPrefs();
     const scale = p.scale ?? 1;
@@ -317,6 +328,9 @@ const tabs = ['Perf', 'Network', 'Layout', 'Theme', 'A11y', 'Build'];
     root.querySelectorAll<HTMLElement>('[data-accent]').forEach((b) => b.classList.toggle('on', (b.dataset.accent || '') === (p.accent || '')));
   };
   root.querySelectorAll<HTMLElement>('[data-dt-theme]').forEach((b) => b.addEventListener('click', () => { setTheme(b.dataset.dtTheme!); renderTheme(); }));
+  root.querySelectorAll<HTMLElement>('[data-dt-design]').forEach((b) => b.addEventListener('click', () => { setDesign(b.dataset.dtDesign!); renderTheme(); }));
+  $('[data-design-reset]').addEventListener('click', () => { setDesign('reset'); renderTheme(); });
+  addEventListener('designchange', () => isOpen() && renderTheme());
   root.querySelectorAll<HTMLElement>('[data-accent]').forEach((b) => b.addEventListener('click', () => { setPrefs({ accent: b.dataset.accent || '' }); renderTheme(); }));
   $<HTMLInputElement>('[data-accent-pick]').addEventListener('input', (e) => { setPrefs({ accent: (e.target as HTMLInputElement).value }); renderTheme(); });
   $<HTMLInputElement>('[data-scale]').addEventListener('input', (e) => { setPrefs({ scale: Number((e.target as HTMLInputElement).value) }); renderTheme(); });
@@ -444,6 +458,9 @@ const tabs = ['Perf', 'Network', 'Layout', 'Theme', 'A11y', 'Build'];
   [data-picked] { font-size: 12px; display: grid; gap: 4px; }
   [data-picked] :global(.pk-sel) { color: var(--accent); font-weight: 500; margin-bottom: 4px; overflow-wrap: anywhere; }
   :global(.csw) { display: inline-block; width: 11px; height: 11px; border-radius: 3px; border: 1px solid var(--border-2); vertical-align: -1px; margin-right: 6px; }
+  .designs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+  .design-opt { text-align: left; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; }
+  .design-opt[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); }
   .toggles { border: 0; padding: 0; display: grid; gap: 8px; }
   .toggles legend { margin-bottom: 8px; }
   .toggles label, .check { display: flex; align-items: center; gap: 10px; cursor: pointer; }

@@ -6,7 +6,19 @@ import '@fontsource-variable/newsreader/opsz-italic.css';
 import '@fontsource-variable/geist-mono/wght.css';
 import serifUrl from '@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2?url';
 import { build as buildStamp } from '../data/build';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import '@fontsource/ibm-plex-mono/600.css';
+import '@fontsource-variable/literata/opsz.css';
+import '@fontsource-variable/literata/opsz-italic.css';
+import '@fontsource-variable/inter-tight/wght.css';
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/fira-code/wght.css';
+import '@fontsource-variable/work-sans/wght.css';
+import '@fontsource-variable/caveat/wght.css';
 import '../styles/global.css';
+import '../styles/designs.css';
+import { designs, defaultDesign } from '../data/design';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import CommandPalette from '../components/CommandPalette.astro';
@@ -52,7 +64,7 @@ const speculation = { prefetch: [{ source: 'list', urls: ['/writing/'] }] };
 ---
 
 <!doctype html>
-<html lang="en" class="no-js">
+<html lang="en" class="no-js" data-design={defaultDesign} data-designs={designs.map((d) => d.id).join(' ')}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -101,6 +113,15 @@ const speculation = { prefetch: [{ source: 'list', urls: ['/writing/'] }] };
         if (p.scale) d.style.setProperty('--font-scale', p.scale);
         if (p.motion) d.dataset.motion = p.motion;
         if (p.accent) { d.style.setProperty('--accent', p.accent); d.style.setProperty('--term-accent', p.accent); }
+        // Design: ?design= wins (and is remembered), then a saved choice, then the default in src/data/design.ts.
+        var ids = (d.getAttribute('data-designs') || '').split(' ');
+        var q = new URLSearchParams(location.search).get('design');
+        try {
+          if (q === 'default' || q === 'reset') localStorage.removeItem('design');
+          else if (q && ids.indexOf(q) > -1) localStorage.setItem('design', q);
+          var saved = localStorage.getItem('design');
+          if (saved && ids.indexOf(saved) > -1) d.dataset.design = saved;
+        } catch (e) { if (q && ids.indexOf(q) > -1) d.dataset.design = q; }
       })();
     </script>
   </head>
@@ -111,6 +132,11 @@ const speculation = { prefetch: [{ source: 'list', urls: ['/writing/'] }] };
       <slot />
     </main>
     <Footer />
+    <nav class="tmux-bar d-only d-workspace" aria-label="Sections">
+      <span class="tb-sess">[salman]</span>
+      <a href="/#main">0:about</a><a href="/#trace">1:trace</a><a href="/#open-source">2:oss</a><a href="/#ai">3:ai</a><a href="/#work">4:work</a><a href="/writing/">5:writing</a><a href="/#contact">6:contact</a>
+      <span class="tb-right mono" data-tmux-clock>Lahore · PKT</span>
+    </nav>
     <CommandPalette />
     <DevTools build={build} />
 
@@ -127,6 +153,11 @@ const speculation = { prefetch: [{ source: 'list', urls: ['/writing/'] }] };
         { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
       );
       document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+      // tmux status bar clock (Workspace design only renders it)
+      const clock = document.querySelector('[data-tmux-clock]');
+      const tick = () => { if (clock) clock.textContent = `9D · Lahore · ${new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Karachi', hour: '2-digit', minute: '2-digit' }).format(new Date())} PKT`; };
+      tick(); setInterval(tick, 30000);
     </script>
 
     <style>

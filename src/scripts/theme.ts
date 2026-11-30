@@ -81,3 +81,32 @@ export function resetPrefs() {
 }
 
 if (typeof document !== 'undefined') syncMeta();
+
+// ── Designs ──────────────────────────────────────────────────────────────
+// A design changes type, texture and palette on top of the light/dark mode.
+// The default comes from src/data/design.ts; a saved choice only affects
+// the browser it was made in.
+import { designs, defaultDesign, type DesignId } from '../data/design';
+export { designs, defaultDesign };
+
+export const currentDesign = () =>
+  designs.find((d) => d.id === doc().dataset.design) ?? designs.find((d) => d.id === defaultDesign)!;
+
+export function findDesign(q: string) {
+  const k = q.toLowerCase();
+  return designs.find((d) => d.id === k || d.name.toLowerCase() === k || d.name.toLowerCase().startsWith(k));
+}
+
+/** Pass a design id, or 'default' / 'reset' to go back to the site default. */
+export function setDesign(id: string) {
+  const reset = id === 'default' || id === 'reset';
+  const d = reset ? designs.find((x) => x.id === defaultDesign)! : findDesign(id);
+  if (!d) return undefined;
+  const apply = () => { doc().dataset.design = d.id as DesignId; syncMeta(); };
+  const vt = (document as Document & { startViewTransition?: (cb: () => void) => unknown }).startViewTransition;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || doc().dataset.motion === 'reduce';
+  if (vt && !reduce) vt.call(document, apply); else apply();
+  try { reset ? localStorage.removeItem('design') : localStorage.setItem('design', d.id); } catch {}
+  dispatchEvent(new CustomEvent('designchange', { detail: d }));
+  return d;
+}
