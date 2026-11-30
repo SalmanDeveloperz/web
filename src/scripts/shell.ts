@@ -170,7 +170,7 @@ export function boot(root: HTMLElement, data: ShellData) {
           ['explore', ['ls', 'cd', 'cat', 'tree', 'find', 'grep', 'head', 'tail', 'wc', 'sort', 'pwd']],
           ['about me', ['whoami', 'neofetch', 'experience', 'projects', 'oss', 'stack', 'resume', 'contact', 'open']],
           ['live', ['gh', 'curl', 'ping', 'top', 'stats', 'date', 'uptime', 'ask', 'agent']],
-          ['site', ['theme', 'goto', 'devtools', 'max', 'history', 'clear', 'man', 'uname']],
+          ['site', ['theme', 'design', 'goto', 'devtools', 'max', 'history', 'clear', 'man', 'uname']],
         ];
         const rows = groups.map(([g, cs]) => `<span class="dim">${esc(sp(g, 10))}</span>${cs.filter((c) => commands[c]).map((c) => `<button type="button" class="kw" data-run="${c}">${c}</button>`).join(' ')}`);
         return html(
@@ -459,7 +459,6 @@ export function boot(root: HTMLElement, data: ShellData) {
     design: {
       help: 'preview a site design in this browser only',
       usage: 'design [name|reset]',
-      hidden: true,
       run: ({ args }) => {
         if (args[0]) {
           const d = setDesign(args[0]);

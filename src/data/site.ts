@@ -22,7 +22,10 @@ export const profile = {
   site: 'https://salman-ch.netlify.app',
   resume: '/resume.pdf',
   availability: 'Open to backend, platform and AI engineering roles · remote or relocation',
-  headline: 'I build backend services and fix the pipelines nobody wants to touch.',
+  headline: 'I build backend services that explain themselves when they break.',
+  // The big line on the home page. `em` is the one word each design styles
+  // (italic, pen circle, outline...). Keep it short: Kinetic sets it as a poster.
+  hero: { lead: 'I build backends that', em: 'explain', tail: 'themselves.' },
   intro: [
     'Software engineer at 9D Technologies. I build backend services in Python and FastAPI, the pipelines that ship them, and the telemetry that explains them when they break.',
     'GSoC 2025 at FOSSology: one monolith became 10+ services on Kubernetes, and builds got 40% faster. My code ships in official Jenkins releases, OWASP made me a collaborator on Nest, and lately I build LLM agents that are only allowed to do what they can prove.',

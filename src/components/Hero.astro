@@ -5,6 +5,9 @@ import { build } from '../data/build';
 import Icon from './Icon.astro';
 import Terminal from './Terminal.astro';
 
+// Each word in its own span so the Kinetic design can animate them one by one.
+const lead = profile.hero.lead.split(' ');
+const tail = profile.hero.tail.split(' ');
 const socials = profile.socials.filter((s) => s.url.startsWith('http'));
 const facts = [
   ['Now', 'Backend engineer, 9D Technologies', '#span-9d'],
@@ -21,9 +24,10 @@ const facts = [
       <span>Network Working Group<br />Request for Comments: {new Date().getFullYear()}<br />Category: Informational</span>
       <span>M. Salman<br />9D Technologies<br />{new Date().toLocaleString('en-US', { month: 'long', year: 'numeric' })}</span>
     </div>
+    <p class="nb-label d-only d-notebook rise">M. Salman · field notes, vol. 3</p>
     <p class="eyebrow rise">Backend &amp; infrastructure engineer</p>
-    <h1 id="hero-title" class="rise">I fix the pipelines <em>nobody</em> wants to touch.<sup class="d-only d-notes"><a href="#hn-1" aria-label="Note 1">1</a></sup></h1>
-    <p class="intro rise">{profile.intro[0]}<sup class="d-only d-notes"><a href="#hn-2" aria-label="Note 2">2</a></sup></p>
+    <h1 id="hero-title" class="rise" data-kinetic>{lead.map((w) => <Fragment><span class="w">{w}</span>{' '}</Fragment>)}<em class="w">{profile.hero.em}</em>{tail.map((w) => <Fragment>{' '}<span class="w">{w}</span></Fragment>)}<sup class="d-only d-notes"><a href="#hn-1" aria-label="Note 1">1</a></sup></h1>
+    <p class="intro rise">{profile.intro[0]} <mark class="d-only d-notebook">{counts.merged} merged PRs across {counts.orgs} orgs.</mark><sup class="d-only d-notes"><a href="#hn-2" aria-label="Note 2">2</a></sup></p>
     <div class="ctas rise">
       <a class="btn primary" href="#work">See the work <Icon name="down" size={16} /></a>
       <a class="btn" href={profile.resume} target="_blank" rel="noopener"><Icon name="file" size={16} /> Résumé</a>
@@ -38,17 +42,17 @@ const facts = [
         <div class="fact"><dt>{k}</dt><dd><a href={href}>{v}</a></dd></div>
       ))}
     </dl>
+    <p class="nb-hand nb-count d-only d-notebook" style="--r:-1deg" aria-hidden="true">(counted by the GitHub API, not by me)</p>
   </div>
   <aside class="hero-notes d-only d-notes" aria-label="Notes">
-    <p id="hn-1"><b>1</b> Closed a request in the official Jenkins Docker image that had been open since 2017. <a href="https://github.com/jenkinsci/docker/pull/2250" target="_blank" rel="noopener">docker#2250</a></p>
+    <p id="hn-1"><b>1</b> Jenkins CI traced end to end with OpenTelemetry: 81% less trace data, every failed and slow build kept. <a href="#pos-otel">PoS-OTel</a></p>
     <p id="hn-2"><b>2</b> {counts.merged} merged upstream PRs across {counts.orgs} orgs, counted by the GitHub API on every build. <a href="#open-source">See them</a></p>
-    <p><b>3</b> Code in Jenkins Weekly 2.565, LTS 2.568.1 and Weekly 2.591. <a href="#oss-jenkins">Jenkins work</a></p>
+    <p><b>3</b> Closed a request in the official Jenkins Docker image that had been open since 2017. <a href="https://github.com/jenkinsci/docker/pull/2250" target="_blank" rel="noopener">docker#2250</a></p>
   </aside>
   <div class="nb-pins d-only d-notebook" aria-hidden="true">
     <div class="nb-card" style="--r:2.5deg"><span class="nb-tape"></span><code>jenkinsci/docker#2250</code><small>Shipped · LTS 2.568.1</small></div>
-    <p class="nb-hand" style="--r:-2deg">↑ open since 2017. nobody closed it. I did.</p>
-    <div class="nb-card" style="--r:-3deg"><span class="nb-tape"></span><code>GSoC 2025 ✓</code><small>FOSSology · 10+ services on K8s</small></div>
-    <p class="nb-hand" style="--r:-1deg">({counts.merged} PRs, counted by the GitHub API, not by me)</p>
+    <p class="nb-hand nb-arrow" style="--r:-2deg">↑ open since 2017. nobody closed it. I did.</p>
+    <div class="nb-card nb-low" style="--r:-3deg"><span class="nb-tape"></span><code>GSoC 2025 ✓</code><small>FOSSology · 10+ services on K8s</small></div>
   </div>
   <div class="bp-block d-only d-blueprint" aria-hidden="true">
     <div><small>Drawn by</small>M. Salman</div><div><small>Location</small>Lahore UTC+5</div><div><small>Sheet</small>01 / 10</div>
@@ -58,6 +62,29 @@ const facts = [
     <Terminal build={{ ...build, astro: Astro.generator }} />
   </div>
 </section>
+
+<script>
+  // Kinetic design: words get heavier and wider as the pointer gets close.
+  const h1 = document.querySelector<HTMLElement>('[data-kinetic]');
+  const root = document.documentElement;
+  if (h1) {
+    const ws = Array.from(h1.querySelectorAll<HTMLElement>('.w'));
+    const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches || root.dataset.motion === 'reduce';
+    const reset = () => ws.forEach((w) => (w.style.fontVariationSettings = ''));
+    h1.addEventListener('pointermove', (e) => {
+      if (root.dataset.design !== 'kinetic' || calm()) return;
+      const box = h1.getBoundingClientRect();
+      for (const w of ws) {
+        const r = w.getBoundingClientRect();
+        const d = Math.hypot(e.clientX - (r.left + r.width / 2), (e.clientY - (r.top + r.height / 2)) * 1.6) / box.width;
+        const k = Math.max(0, 1 - d * 2.4);
+        w.style.fontVariationSettings = `'wght' ${Math.round(300 + 500 * k)}, 'wdth' ${Math.round(75 + 25 * k)}`;
+      }
+    });
+    h1.addEventListener('pointerleave', reset);
+    addEventListener('designchange', reset);
+  }
+</script>
 
 <style>
   .hero {

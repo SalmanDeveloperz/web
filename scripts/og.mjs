@@ -28,7 +28,7 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
 <text x="1120" y="118" text-anchor="end" font-family="Consolas,monospace" font-size="22" fill="#4a5563">salman-ch.netlify.app</text>
 <text x="80" y="236" font-family="Segoe UI,Arial,sans-serif" font-size="92" font-weight="700" fill="#e6edf3" letter-spacing="-3">Muhammad Salman</text>
 <text x="80" y="304" font-family="Segoe UI,Arial,sans-serif" font-size="38" fill="#b3bfcc">Software Engineer · Backend · AI · DevOps</text>
-<text x="80" y="386" font-family="Segoe UI,Arial,sans-serif" font-size="30" fill="#7d8a99">I build backend services and fix the pipelines nobody wants to touch.</text>
+<text x="80" y="386" font-family="Segoe UI,Arial,sans-serif" font-size="30" fill="#7d8a99">I build backend services that explain themselves when they break.</text>
 ${chips}
 </svg>`;
 
